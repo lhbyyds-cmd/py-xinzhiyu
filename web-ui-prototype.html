@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Py 芯智语 — Web端 UI设计原型</title>
+<style>
+/* ================================================================
+   Py 芯智语 Web端 UI 原型 — 深邃紫韵主题 (#7C3AED)
+   设计稿基准: 1440×900 (Desktop) / 768×1024 (Tablet) / 375×812 (Mobile)
+   ================================================================ */
+
+:root {
+  --primary: #7C3AED;
+  --primary-dark: #6D28D9;
+  --primary-light: #EDE9FE;
+  --primary-gradient: linear-gradient(135deg, #7C3AED 0%, #A78BFA 50%, #6D28D9 100%);
+  --accent: #F59E0B;
+  --success: #10B981;
+  --success-light: #D1FAE5;
+  --error: #EF4444;
+  --error-light: #FEE2E2;
+  --bg: #F5F3FF;
+  --bg-card: #FFFFFF;
+  --bg-input: #F8F7FF;
+  --text-title: #1E1135;
+  --text-body: #3D2A5C;
+  --text-secondary: #9B8EBD;
+  --text-muted: #C4B5E0;
+  --text-white: #FFFFFF;
+  --border: #E8E2F5;
+  --shadow-sm: 0 1px 3px rgba(124,58,237,0.06);
+  --shadow-md: 0 4px 16px rgba(124,58,237,0.10);
+  --shadow-lg: 0 8px 32px rgba(124,58,237,0.14);
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-full: 50px;
+  --font: "PingFang SC","Microsoft YaHei","Helvetica Neue",system-ui,sans-serif;
+  --safe-bottom: env(safe-area-inset-bottom, 16px);
+  --transition: 0.28s cubic-bezier(0.4,0,0.2,1);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: var(--font);
+  background: #1E1135;
+  display: flex; justify-content: center; align-items: center;
+  min-height: 100vh; padding: 20px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Browser Frame ── */
+.browser-frame {
+  width: 100%; max-width: 960px;
+  background: var(--bg);
+  border-radius: 12px; overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  display: flex; flex-direction: column;
+  min-height: 640px; max-height: 92vh;
+}
+.browser-bar {
+  height: 42px; background: #2D1B4E;
+  display: flex; align-items: center; padding: 0 16px; gap: 8px; flex-shrink: 0;
+}
+.browser-dot { width:11px; height:11px; border-radius:50%; }
+.browser-dot.r { background:#EF4444; } .browser-dot.y { background:#F59E0B; } .browser-dot.g { background:#10B981; }
+.browser-url {
+  flex:1; height:26px; background:rgba(255,255,255,0.08); border-radius:6px;
+  margin:0 12px; display:flex; align-items:center; padding:0 12px;
+  font-size:11px; color:var(--text-muted);
+}
+.browser-url .lock { margin-right:6px; font-size:10px; }
+.browser-action { color:var(--text-muted); font-size:14px; cursor:pointer; }
+
+/* ── Tabs (View Switcher) ── */
+.view-tabs {
+  display: flex; gap:0; background: var(--bg-card);
+  border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.view-tab {
+  flex:1; padding: 14px 0; text-align: center; font-size: 13px; font-weight: 600;
+  color: var(--text-secondary); cursor: pointer; transition: var(--transition);
+  border-bottom: 2px solid transparent; position: relative;
+}
+.view-tab:hover { color: var(--text-title); }
+.view-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+.view-tab .badge {
+  position: absolute; top: 8px; right: calc(50% - 40px);
+  background: var(--primary); color: #fff; font-size: 10px;
+  padding: 2px 6px; border-radius: 10px;
+}
+
+/* ── Content Area ── */
+.content-area { flex:1; overflow:hidden; display:flex; position:relative; }
+
+/* ═══════════ PAGE 1: 对话主界面 ═══════════ */
+.chat-page {
+  display: flex; flex-direction: column; height: 100%; width: 100%;
+}
+
+/* Sidebar */
+.chat-layout { display: flex; flex:1; overflow: hidden; }
+.chat-sidebar {
+  width: 260px; background: var(--bg-card); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; flex-shrink: 0;
+}
+.sidebar-header {
+  padding: 18px 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.sidebar-avatar {
+  width: 38px; height: 38px; border-radius: 12px;
+  background: var(--primary-gradient); display: flex;
+  align-items: center; justify-content: center; font-size: 18px; color: #fff;
+}
+.sidebar-title { font-size: 15px; font-weight: 700; color: var(--text-title); }
+.sidebar-sub { font-size: 11px; color: var(--text-secondary); }
+.sidebar-new {
+  margin: 12px 12px; padding: 10px 0; text-align: center;
+  background: var(--primary-light); color: var(--primary);
+  border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: var(--transition);
+}
+.sidebar-new:hover { background: #DDD6FE; }
+.sidebar-history { flex:1; overflow-y:auto; padding: 0 8px; }
+.history-item {
+  padding: 12px; border-radius: var(--radius-sm); cursor: pointer;
+  transition: var(--transition); margin-bottom: 2px;
+}
+.history-item:hover, .history-item.active { background: var(--primary-light); }
+.history-item .h-q { font-size:13px; color:var(--text-title); margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.history-item .h-meta { font-size:11px; color:var(--text-secondary); display:flex; gap:8px; }
+
+/* Main Chat */
+.chat-main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+.chat-header {
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg-card);
+}
+.chat-header-title { font-size: 14px; font-weight: 700; color: var(--text-title); display: flex; align-items: center; gap: 8px; }
+.status-live { width:7px; height:7px; border-radius:50%; background:var(--success); animation: pulse-dot 2s infinite; }
+@keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.chat-header-actions { display:flex; gap:12px; }
+.chat-header-actions .act-btn { font-size:12px; color:var(--text-secondary); cursor:pointer; padding:4px 10px; border-radius:6px; transition:var(--transition); }
+.chat-header-actions .act-btn:hover { background:var(--primary-light); color:var(--primary); }
+
+.chat-messages {
+  flex:1; overflow-y:auto; padding: 20px;
+  display: flex; flex-direction: column; gap: 16px;
+  background: linear-gradient(180deg, var(--bg) 0%, #F8F5FE 100%);
+}
+
+/* Welcome State */
+.welcome-area { text-align: center; padding: 40px 20px 24px; }
+.welcome-ring {
+  width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 16px;
+  background: var(--primary-gradient); display: flex;
+  align-items: center; justify-content: center; font-size: 32px;
+  box-shadow: 0 8px 24px rgba(124,58,237,0.3);
+}
+.welcome-area h2 { font-size: 20px; color: var(--text-title); margin-bottom: 6px; }
+.welcome-area p { font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; }
+.quick-cards-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+  max-width: 400px; margin: 0 auto;
+}
+.quick-card {
+  background: var(--bg-card); border-radius: var(--radius-md); padding: 16px;
+  cursor: pointer; transition: var(--transition);
+  border: 1px solid var(--border); text-align: left;
+  display: flex; align-items: center; gap: 10px;
+}
+.quick-card:hover { border-color: var(--primary); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.quick-card .qc-icon { font-size: 24px; }
+.quick-card .qc-label { font-size: 13px; font-weight: 600; color: var(--text-title); }
+
+/* Message Bubbles */
+.msg { display: flex; gap: 10px; max-width: 80%; animation: msgIn .35s ease-out; }
+@keyframes msgIn { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:translateY(0) } }
+.msg.bot { align-self: flex-start; }
+.msg.user { align-self: flex-end; flex-direction: row-reverse; }
+.msg-avatar {
+  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 16px;
+}
+.msg.bot .msg-avatar { background:var(--primary-light); }
+.msg.user .msg-avatar { background:var(--primary); color:#fff; font-size:14px; }
+.msg-bubble {
+  padding: 12px 16px; border-radius: 18px; font-size: 14px; line-height: 1.6;
+  color: var(--text-body); position: relative;
+}
+.msg.bot .msg-bubble {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-top-left-radius: 6px;
+}
+.msg.user .msg-bubble {
+  background: var(--primary); color: #fff;
+  border-top-right-radius: 6px;
+}
+.msg-intent-tag {
+  display: inline-block; font-size: 10px; padding: 2px 8px;
+  border-radius: 10px; margin-top: 6px;
+  background: var(--primary-light); color: var(--primary);
+}
+.msg.user .msg-intent-tag { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Feedback Row */
+.msg-feedback {
+  display: flex; gap: 8px; margin-top: 6px; opacity: 0;
+  transition: opacity .2s;
+}
+.msg.bot:hover .msg-feedback { opacity: 1; }
+.fb-btn {
+  font-size: 12px; padding: 3px 10px; border-radius: 12px; cursor: pointer;
+  background: var(--bg); border: 1px solid var(--border); color: var(--text-secondary);
+  transition: var(--transition);
+}
+.fb-btn:hover { border-color:var(--primary); color:var(--primary); }
+.fb-btn.liked { background:var(--success-light); border-color:var(--success); color:var(--success); }
+.fb-btn.disliked { background:var(--error-light); border-color:var(--error); color:var(--error); }
+
+/* Thinking indicator */
+.thinking {
+  display: flex; gap: 6px; padding: 14px 18px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 18px; border-top-left-radius: 6px;
+  align-self: flex-start; align-items: center;
+}
+.thinking span {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--primary);
+  animation: thinkingDot 1.4s infinite ease-in-out;
+}
+.thinking span:nth-child(2) { animation-delay: .16s; }
+.thinking span:nth-child(3) { animation-delay: .32s; }
+@keyframes thinkingDot { 0%,80%,100%{transform:scale(.6);opacity:.5} 40%{transform:scale(1);opacity:1} }
+
+/* Input Bar */
+.chat-input-bar {
+  padding: 12px 20px 16px; background: var(--bg-card);
+  border-top: 1px solid var(--border); display: flex; gap: 10px; align-items: flex-end;
+}
+.quick-chips {
+  display: flex; gap: 8px; padding: 0 20px 8px; overflow-x: auto; flex-shrink: 0;
+}
+.quick-chip {
+  flex-shrink: 0; padding: 6px 14px; border-radius: 16px; font-size: 12px;
+  background: var(--primary-light); color: var(--primary); cursor: pointer;
+  white-space: nowrap; transition: var(--transition); border: 1px solid transparent;
+}
+.quick-chip:hover { background: var(--primary); color: #fff; }
+.chat-input {
+  flex: 1; padding: 11px 16px; border-radius: 22px; border: 1px solid var(--border);
+  font-size: 14px; font-family: var(--font); outline: none; resize: none;
+  background: var(--bg-input); transition: var(--transition); line-height: 1.5;
+  max-height: 100px;
+}
+.chat-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(124,58,237,0.12); }
+.send-btn {
+  width: 42px; height: 42px; border-radius: 50%; border: none;
+  background: var(--primary-gradient); color: #fff; font-size: 16px;
+  cursor: pointer; transition: var(--transition); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.send-btn:hover { transform: scale(1.05); box-shadow: 0 4px 16px rgba(124,58,237,0.35); }
+.send-btn:active { transform: scale(.95); }
+
+/* ═══════════ PAGE 2: 历史记录详情 ═══════════ */
+.history-page {
+  display: flex; flex-direction: column; height: 100%; width: 100%;
+}
+.history-header {
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px; background: var(--bg-card);
+}
+.history-header .back-btn {
+  font-size: 14px; color: var(--text-secondary); cursor: pointer;
+  padding: 6px 8px; border-radius: 6px; transition: var(--transition);
+}
+.history-header .back-btn:hover { background: var(--primary-light); color: var(--primary); }
+.history-header h3 { font-size: 15px; font-weight: 700; color: var(--text-title); }
+.history-header-actions { margin-left: auto; display: flex; gap: 10px; }
+.history-list { flex:1; overflow-y:auto; padding:12px 20px; }
+.history-card {
+  background: var(--bg-card); border-radius: var(--radius-md); padding: 16px;
+  margin-bottom: 10px; cursor: pointer; transition: var(--transition);
+  border: 1px solid var(--border);
+}
+.history-card:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+.history-card .hc-q { font-size: 14px; font-weight: 600; color: var(--text-title); margin-bottom: 6px; }
+.history-card .hc-a { font-size: 13px; color: var(--text-secondary); line-height: 1.5;
+  display: -webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.history-card .hc-meta {
+  display: flex; gap: 10px; margin-top: 10px; font-size: 11px; color: var(--text-muted); align-items: center;
+}
+.hc-tag {
+  font-size: 10px; padding: 2px 8px; border-radius: 8px;
+  background: var(--primary-light); color: var(--primary);
+}
+.hc-tag.green { background: var(--success-light); color: var(--success); }
+.hc-tag.amber { background: var(--accent-light); color: var(--accent); }
+
+/* Empty State */
+.empty-state { text-align:center; padding:60px 20px; }
+.empty-state .empty-icon { font-size:56px; margin-bottom:16px; }
+.empty-state h4 { font-size:16px; color:var(--text-title); margin-bottom:6px; }
+.empty-state p { font-size:13px; color:var(--text-secondary); }
+
+/* ═══════════ MODALS ═══════════ */
+.modal-overlay {
+  position: fixed; inset:0; background:rgba(30,17,53,0.55);
+  display:flex; align-items:center; justify-content:center; z-index:1000;
+  animation: fadeIn .2s ease-out;
+}
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.modal-card {
+  background: var(--bg-card); border-radius: var(--radius-xl);
+  padding: 28px 24px 22px; width: 340px; max-width: 92vw;
+  box-shadow: var(--shadow-lg); animation: scaleIn .25s var(--ease);
+}
+@keyframes scaleIn { from{opacity:0;transform:scale(.92)} to{opacity:1;transform:scale(1)} }
+.modal-card h4 { font-size:17px; color:var(--text-title); margin-bottom:6px; text-align: center; }
+.modal-card .modal-desc { font-size:12px; color:var(--text-secondary); text-align:center; margin-bottom:18px; }
+
+/* Feedback Modal */
+.fb-big-btns { display:flex; gap:14px; margin-bottom:18px; }
+.fb-big-btn {
+  flex:1; padding:18px 0; border-radius:var(--radius-md); text-align:center;
+  cursor:pointer; transition:var(--transition); border:2px solid var(--border);
+  font-size:36px;
+}
+.fb-big-btn:hover.like { border-color:var(--success); background:var(--success-light); }
+.fb-big-btn:hover.dislike { border-color:var(--error); background:var(--error-light); }
+.fb-big-btn.selected.like { border-color:var(--success); background:var(--success-light); }
+.fb-big-btn.selected.dislike { border-color:var(--error); background:var(--error-light); }
+.fb-textarea {
+  width:100%; min-height:70px; padding:10px 14px; border-radius:var(--radius-sm);
+  border:1px solid var(--border); font-size:13px; font-family:var(--font);
+  outline:none; resize:vertical; margin-bottom:14px; transition:var(--transition);
+}
+.fb-textarea:focus { border-color:var(--primary); }
+.modal-actions { display:flex; gap:10px; }
+.modal-btn {
+  flex:1; padding:11px 0; border-radius:var(--radius-full); text-align:center;
+  font-size:14px; font-weight:600; cursor:pointer; border:none; transition:var(--transition);
+}
+.modal-btn.cancel { background:var(--bg); color:var(--text-secondary); }
+.modal-btn.confirm { background:var(--primary-gradient); color:#fff; }
+.modal-btn.confirm:hover { box-shadow:0 4px 14px rgba(124,58,237,0.35); }
+
+/* Share Modal */
+.share-options { display:flex; gap:12px; margin-bottom:18px; }
+.share-option {
+  flex:1; text-align:center; cursor:pointer; padding:14px 8px;
+  border-radius:var(--radius-md); border:1px solid var(--border);
+  transition:var(--transition);
+}
+.share-option:hover { border-color:var(--primary); background:var(--primary-light); }
+.share-option .so-icon { font-size:28px; display:block; margin-bottom:6px; }
+.share-option .so-label { font-size:11px; color:var(--text-secondary); }
+
+/* Toast */
+.toast {
+  position:fixed; top:24px; left:50%; transform:translateX(-50%);
+  background:var(--text-title); color:#fff; padding:10px 22px;
+  border-radius:24px; font-size:13px; z-index:2000;
+  animation: toastIn .3s ease-out forwards;
+  box-shadow: var(--shadow-lg);
+}
+@keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(-12px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+
+/* Badge counter */
+.badge-counter {
+  background: var(--primary); color: #fff; font-size: 10px;
+  min-width: 18px; height: 18px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .browser-frame { border-radius: 8px; min-height: 100vh; max-height: 100vh; }
+  .chat-sidebar { display: none; }
+  .quick-cards-grid { grid-template-columns: 1fr; max-width: 280px; }
+  .msg { max-width: 92%; }
+}
+@media (max-width: 420px) {
+  .browser-bar { padding: 0 10px; }
+  .view-tab { font-size: 11px; padding: 10px 0; }
+  .chat-messages { padding: 12px; }
+  .chat-input-bar { padding: 10px 12px 12px; }
+  .quick-chips { padding: 0 12px 6px; }
+}
+</style>
+</head>
+<body>
+
+<div class="browser-frame" id="app">
+  <!-- Browser Chrome -->
+  <div class="browser-bar">
+    <div class="browser-dot r"></div>
+    <div class="browser-dot y"></div>
+    <div class="browser-dot g"></div>
+    <div class="browser-url"><span class="lock">🔒</span>py-ai-chat.campus.edu.cn</div>
+    <span class="browser-action">⋯</span>
+  </div>
+
+  <!-- View Tabs -->
+  <div class="view-tabs">
+    <div class="view-tab active" onclick="switchView('chat')">
+      💬 对话助手
+    </div>
+    <div class="view-tab" onclick="switchView('history')">
+      📋 历史记录 <span class="badge" id="historyBadge">3</span>
+    </div>
+    <div class="view-tab" onclick="switchView('about')">
+      ℹ️ 关于
+    </div>
+  </div>
+
+  <!-- Content Area -->
+  <div class="content-area">
+
+    <!-- ═══ PAGE 1: 对话主界面 ═══ -->
+    <div class="chat-page" id="view-chat" style="display:flex">
+      <div class="chat-layout">
+        <!-- Sidebar -->
+        <div class="chat-sidebar">
+          <div class="sidebar-header">
+            <div class="sidebar-avatar">🐍</div>
+            <div>
+              <div class="sidebar-title">Py 芯智语</div>
+              <div class="sidebar-sub">校园AI助手 · 在线</div>
+            </div>
+          </div>
+          <div class="sidebar-new" onclick="newChat()">＋ 新建对话</div>
+          <div class="sidebar-history">
+            <div class="history-item active">
+              <div class="h-q">招生录取分数线是多少？</div>
+              <div class="h-meta"><span>招生咨询</span><span>2分钟前</span></div>
+            </div>
+            <div class="history-item">
+              <div class="h-q">宿舍有空调和独卫吗？</div>
+              <div class="h-meta"><span>校园生活</span><span>1小时前</span></div>
+            </div>
+            <div class="history-item">
+              <div class="h-q">国家奖学金怎么申请？</div>
+              <div class="h-meta"><span>奖助学金</span><span>昨天</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Main -->
+        <div class="chat-main">
+          <div class="chat-header">
+            <div class="chat-header-title">
+              <span class="status-live"></span> 南京工业职业技术大学 · 智能问答
+            </div>
+            <div class="chat-header-actions">
+              <span class="act-btn" onclick="clearChat()">🔄 清空</span>
+              <span class="act-btn" onclick="openFeedback()">📝 反馈</span>
+            </div>
+          </div>
+
+          <div class="chat-messages" id="chatMessages">
+            <!-- Welcome -->
+            <div class="welcome-area" id="welcomeArea">
+              <div class="welcome-ring">🐍</div>
+              <h2>你好，我是 Py 芯智语</h2>
+              <p>专为中国校园打造的 AI 助手<br>7×24 小时在线，随时为你解答</p>
+              <div class="quick-cards-grid">
+                <div class="quick-card" onclick="quickAsk('南京工业职业技术大学今年的录取分数线是多少？')">
+                  <span class="qc-icon">📋</span>
+                  <span class="qc-label">招生政策</span>
+                </div>
+                <div class="quick-card" onclick="quickAsk('计算机学院有哪些专业和课程？')">
+                  <span class="qc-icon">📚</span>
+                  <span class="qc-label">课程查询</span>
+                </div>
+                <div class="quick-card" onclick="quickAsk('仙林校区宿舍条件怎么样，有空调吗？')">
+                  <span class="qc-icon">🏠</span>
+                  <span class="qc-label">校园生活</span>
+                </div>
+                <div class="quick-card" onclick="quickAsk('奖学金和助学金怎么申请？')">
+                  <span class="qc-icon">🎓</span>
+                  <span class="qc-label">奖助学金</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Chips -->
+          <div class="quick-chips">
+            <span class="quick-chip" onclick="quickAsk('今年录取分数线多少？')">📋 录取分数线</span>
+            <span class="quick-chip" onclick="quickAsk('宿舍条件怎么样？')">🏠 宿舍条件</span>
+            <span class="quick-chip" onclick="quickAsk('有哪些专业？')">📚 专业列表</span>
+            <span class="quick-chip" onclick="quickAsk('学费一年多少钱？')">💰 学费标准</span>
+            <span class="quick-chip" onclick="quickAsk('奖学金怎么申请？')">🎓 奖学金</span>
+            <span class="quick-chip" onclick="quickAsk('怎么去仙林校区？')">📍 交通路线</span>
+          </div>
+
+          <!-- Input -->
+          <div class="chat-input-bar">
+            <textarea class="chat-input" id="chatInput" placeholder="输入你的问题，按 Enter 发送..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}"></textarea>
+            <button class="send-btn" onclick="sendMessage()">➤</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE 2: 历史记录 ═══ -->
+    <div class="history-page" id="view-history" style="display:none">
+      <div class="history-header">
+        <span class="back-btn" onclick="switchView('chat')">← 返回对话</span>
+        <h3>对话历史</h3>
+        <div class="history-header-actions">
+          <span class="act-btn" onclick="clearHistory()">🗑 清空全部</span>
+        </div>
+      </div>
+      <div class="history-list">
+        <div class="history-card" onclick="showHistoryDetail(0)">
+          <div class="hc-q">南京工业职业技术大学今年的录取分数线是多少？</div>
+          <div class="hc-a">2025年在江苏省本科批次录取中，首选物理类最低录取分数为530分，首选历史类最低录取分数为530分。具体各专业录取分数线请关注学校招生信息网（zs.niit.edu.cn）发布的最新公告。</div>
+          <div class="hc-meta">
+            <span class="hc-tag">招生咨询</span>
+            <span>2026-06-02 10:23</span>
+            <span style="margin-left:auto">👍</span>
+          </div>
+        </div>
+        <div class="history-card" onclick="showHistoryDetail(1)">
+          <div class="hc-q">仙林校区宿舍条件怎么样？</div>
+          <div class="hc-a">仙林校区学生宿舍主要有四人间和六人间，配备空调、热水器、独立卫浴。四人间为上床下桌布局，配有衣柜、储物柜。校园WiFi全覆盖，宿舍组团如梧桐苑等。</div>
+          <div class="hc-meta">
+            <span class="hc-tag green">校园生活</span>
+            <span>2026-06-01 16:45</span>
+            <span style="margin-left:auto">👍</span>
+          </div>
+        </div>
+        <div class="history-card" onclick="showHistoryDetail(2)">
+          <div class="hc-q">奖学金怎么申请？</div>
+          <div class="hc-a">学校设有国家奖学金（8000元/人，每年约20人）、国家励志奖学金（5000元/人，约占大二大三在校生5%）、黄炎培奖学金（2000元/人）等。申请一般在每学年秋季学期进行，需通过学工系统提交申请。</div>
+          <div class="hc-meta">
+            <span class="hc-tag amber">奖助学金</span>
+            <span>2026-05-30 09:12</span>
+            <span style="margin-left:auto">👎</span>
+          </div>
+        </div>
+
+        <div class="empty-state" id="historyEmpty" style="display:none">
+          <div class="empty-icon">📭</div>
+          <h4>暂无对话记录</h4>
+          <p>开始对话后，记录将显示在这里</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE 3: 关于 ═══ -->
+    <div class="history-page" id="view-about" style="display:none">
+      <div class="history-header">
+        <span class="back-btn" onclick="switchView('chat')">← 返回</span>
+        <h3>关于 Py 芯智语</h3>
+      </div>
+      <div style="padding:24px 20px;flex:1;overflow-y:auto;">
+        <div style="text-align:center;margin-bottom:24px;">
+          <div style="width:64px;height:64px;border-radius:16px;background:var(--primary-gradient);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 12px;">🐍</div>
+          <h3 style="color:var(--text-title);font-size:20px;">Py 芯智语</h3>
+          <p style="color:var(--text-secondary);font-size:13px;">校园 AI 对话助手 V1.0</p>
+        </div>
+        <div style="background:var(--bg-card);border-radius:var(--radius-md);padding:16px;border:1px solid var(--border);margin-bottom:12px;">
+          <div style="font-size:13px;color:var(--text-secondary);line-height:1.8;">
+            <strong style="color:var(--text-title);">技术栈：</strong>Python + Flask + BERT + MySQL + Redis<br>
+            <strong style="color:var(--text-title);">模型：</strong>BERT-base-chinese + 领域微调<br>
+            <strong style="color:var(--text-title);">覆盖场景：</strong>招生咨询 · 课程查询 · 校园生活 · 奖助学金 · 学籍管理<br>
+            <strong style="color:var(--text-title);">服务对象：</strong>在校师生、新生及家长<br>
+            <strong style="color:var(--text-title);">开发团队：</strong>Py 芯智语项目组
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:20px;">
+          © 2026 Py 芯智语 · 南京工业职业技术大学
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════ MODALS ═══════════ -->
+<!-- Feedback Modal -->
+<div class="modal-overlay" id="feedbackModal" style="display:none" onclick="if(event.target===this)closeFeedback()">
+  <div class="modal-card">
+    <h4>评价这条回答</h4>
+    <p class="modal-desc">你的反馈帮助我们做得更好</p>
+    <div class="fb-big-btns">
+      <div class="fb-big-btn like" id="fbLikeBtn" onclick="selectFeedback('like',this)">👍</div>
+      <div class="fb-big-btn dislike" id="fbDislikeBtn" onclick="selectFeedback('dislike',this)">👎</div>
+    </div>
+    <textarea class="fb-textarea" id="fbText" placeholder="补充你的想法（选填）..." style="display:none"></textarea>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="closeFeedback()">取消</button>
+      <button class="modal-btn confirm" onclick="submitFeedback()">提交反馈</button>
+    </div>
+  </div>
+</div>
+
+<!-- Share Modal -->
+<div class="modal-overlay" id="shareModal" style="display:none" onclick="if(event.target===this)closeShare()">
+  <div class="modal-card">
+    <h4>分享对话</h4>
+    <p class="modal-desc">将这段对话分享给同学或朋友</p>
+    <div class="share-options">
+      <div class="share-option" onclick="doShare('wechat')">
+        <span class="so-icon">💬</span>
+        <span class="so-label">微信好友</span>
+      </div>
+      <div class="share-option" onclick="doShare('link')">
+        <span class="so-icon">🔗</span>
+        <span class="so-label">复制链接</span>
+      </div>
+      <div class="share-option" onclick="doShare('more')">
+        <span class="so-icon">⋯</span>
+        <span class="so-label">更多</span>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="closeShare()" style="flex:1">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- History Detail Modal -->
+<div class="modal-overlay" id="historyDetailModal" style="display:none" onclick="if(event.target===this)closeHistoryDetail()">
+  <div class="modal-card" style="width:420px;max-width:94vw;">
+    <h4 id="hdQuestion" style="text-align:left;margin-bottom:12px;">—</h4>
+    <div id="hdAnswer" style="font-size:13px;color:var(--text-body);line-height:1.7;margin-bottom:16px;">—</div>
+    <div id="hdMeta" style="font-size:11px;color:var(--text-muted);margin-bottom:14px;">—</div>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="closeHistoryDetail()">关闭</button>
+      <button class="modal-btn confirm" onclick="closeHistoryDetail();openShare()">📤 分享</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" style="display:none"></div>
+
+<script>
+// ── State ──
+let currentView = 'chat';
+let feedbackType = null;
+const db = [
+  { q:'南京工业职业技术大学今年的录取分数线是多少？', a:'2025年在江苏省本科批次录取中，首选物理类最低录取分数为530分，首选历史类最低录取分数为530分。具体各专业录取分数线请关注学校招生信息网（zs.niit.edu.cn）发布的最新公告。', t:'招生咨询' },
+  { q:'计算机学院有哪些专业和课程？', a:'计算机与软件学院开设有软件工程技术、网络工程技术、人工智能工程技术、工业互联网技术等本科专业。核心课程包括程序设计基础、数据结构与算法、数据库原理、软件工程等，培养IT领域高素质技术技能人才。', t:'课程查询' },
+  { q:'仙林校区宿舍条件怎么样，有空调吗？', a:'仙林校区学生宿舍主要有四人间和六人间，配备空调、热水器、独立卫浴。四人间为上床下桌布局，配有衣柜、储物柜。校园WiFi全覆盖，宿舍组团如梧桐苑等。校内还有银行ATM、超市、快递站等生活配套设施。', t:'校园生活' },
+  { q:'奖学金和助学金怎么申请？', a:'国家奖学金8000元/人（每年约20人），国家励志奖学金5000元/人（约占大二大三5%），黄炎培奖学金2000元/人。国家助学金分三等：4300/3300/2300元/年。申请在秋季学期通过学工系统提交，需经班级评议、学院审核。', t:'奖助学金' },
+  { q:'今年录取分数线多少？', a:'2025年江苏省本科批次：首选物理类/历史类最低均为530分。详情请访问招生信息网 zs.niit.edu.cn。', t:'招生咨询' },
+  { q:'宿舍条件怎么样？', a:'四人间和六人间可选，上床下桌，空调+热水器+独立卫浴，WiFi全覆盖。', t:'校园生活' },
+  { q:'有哪些专业？', a:'学校设有机械电子、自动化、电气工程、软件工程、人工智能、大数据会计、电子商务、产品设计、飞行器维修、无人机应用等30余个本科专业。', t:'课程查询' },
+  { q:'学费一年多少钱？', a:'工科5800元/年，文科管理5200元/年，艺术设计6800元/年，中外合作约49000元/年。', t:'招生咨询' },
+  { q:'怎么去仙林校区？', a:'地铁2号线至羊山公园站，步行约10分钟；公交至"南工院"站；自驾导航至栖霞区仙林大学城羊山北路1号。', t:'校园生活' },
+];
+const historyLog = [];
+
+// ── View Switch ──
+function switchView(view) {
+  currentView = view;
+  document.querySelectorAll('.view-tab').forEach((t,i)=>{ t.classList.toggle('active', (i===0&&view==='chat')||(i===1&&view==='history')||(i===2&&view==='about')); });
+  document.getElementById('view-chat').style.display = view==='chat'?'flex':'none';
+  document.getElementById('view-history').style.display = view==='history'?'flex':'none';
+  document.getElementById('view-about').style.display = view==='about'?'flex':'none';
+}
+
+// ── Quick Ask ──
+function quickAsk(question) {
+  document.getElementById('chatInput').value = question;
+  sendMessage();
+}
+
+// ── Send Message ──
+function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+
+  // Hide welcome
+  const wa = document.getElementById('welcomeArea');
+  if (wa) wa.style.display = 'none';
+
+  const container = document.getElementById('chatMessages');
+
+  // User bubble
+  const userMsg = document.createElement('div');
+  userMsg.className = 'msg user';
+  userMsg.innerHTML = `<div class="msg-avatar">👤</div><div class="msg-bubble">${text}</div>`;
+  container.appendChild(userMsg);
+
+  // Thinking
+  const think = document.createElement('div');
+  think.className = 'thinking';
+  think.innerHTML = '<span></span><span></span><span></span>';
+  think.id = 'thinking';
+  container.appendChild(think);
+  container.scrollTop = container.scrollHeight;
+
+  // Simulate response
+  setTimeout(() => {
+    think.remove();
+    const match = db.find(d => text.includes(d.q.substring(0,6)) || d.q.includes(text.substring(0,4)));
+    const data = match || { a: '抱歉，我暂时无法回答这个问题。您可以尝试换一种方式提问，或联系学校相关部门获取帮助。', t: 'fallback' };
+
+    const botMsg = document.createElement('div');
+    botMsg.className = 'msg bot';
+    botMsg.innerHTML = `
+      <div class="msg-avatar">🐍</div>
+      <div>
+        <div class="msg-bubble">${data.a}</div>
+        <span class="msg-intent-tag">${data.t}</span>
+        <div class="msg-feedback">
+          <span class="fb-btn" onclick="event.stopPropagation();openFeedback()">👍 有用</span>
+          <span class="fb-btn" onclick="event.stopPropagation();openFeedback();document.getElementById('fbDislikeBtn').click()">👎 没用</span>
+        </div>
+      </div>`;
+    container.appendChild(botMsg);
+    container.scrollTop = container.scrollHeight;
+
+    // Add to history
+    historyLog.push({ q:text, a:data.a, t:data.t, time: new Date().toLocaleString() });
+    updateHistoryBadge();
+  }, 1200);
+}
+
+// ── New / Clear Chat ──
+function newChat() {
+  const container = document.getElementById('chatMessages');
+  container.innerHTML = `
+    <div class="welcome-area" id="welcomeArea">
+      <div class="welcome-ring">🐍</div>
+      <h2>你好，我是 Py 芯智语</h2>
+      <p>专为中国校园打造的 AI 助手<br>7×24 小时在线，随时为你解答</p>
+      <div class="quick-cards-grid">
+        <div class="quick-card" onclick="quickAsk('南京工业职业技术大学今年的录取分数线是多少？')"><span class="qc-icon">📋</span><span class="qc-label">招生政策</span></div>
+        <div class="quick-card" onclick="quickAsk('计算机学院有哪些专业和课程？')"><span class="qc-icon">📚</span><span class="qc-label">课程查询</span></div>
+        <div class="quick-card" onclick="quickAsk('仙林校区宿舍条件怎么样，有空调吗？')"><span class="qc-icon">🏠</span><span class="qc-label">校园生活</span></div>
+        <div class="quick-card" onclick="quickAsk('奖学金和助学金怎么申请？')"><span class="qc-icon">🎓</span><span class="qc-label">奖助学金</span></div>
+      </div>
+    </div>`;
+}
+
+function clearChat() {
+  newChat();
+  showToast('对话已清空');
+}
+
+// ── History ──
+function updateHistoryBadge() {
+  document.getElementById('historyBadge').textContent = historyLog.length;
+  if (historyLog.length === 0) {
+    document.getElementById('historyBadge').style.display = 'none';
+  }
+}
+
+function clearHistory() {
+  if (confirm('确定清空所有历史记录？')) {
+    historyLog.length = 0;
+    updateHistoryBadge();
+    showToast('历史记录已清空');
+  }
+}
+
+function showHistoryDetail(idx) {
+  const h = idx < 3 ? [
+    { q:'南京工业职业技术大学今年的录取分数线是多少？', a:'2025年在江苏省本科批次录取中，首选物理类最低录取分数为530分，首选历史类最低录取分数为530分。具体各专业录取分数线请关注学校招生信息网（zs.niit.edu.cn）发布的最新公告。', t:'招生咨询', time:'2026-06-02 10:23' },
+    { q:'仙林校区宿舍条件怎么样？', a:'仙林校区学生宿舍主要有四人间和六人间，配备空调、热水器、独立卫浴。四人间为上床下桌布局，配有衣柜、储物柜。校园WiFi全覆盖，宿舍组团如梧桐苑等。', t:'校园生活', time:'2026-06-01 16:45' },
+    { q:'奖学金怎么申请？', a:'学校设有国家奖学金（8000元/人，每年约20人）、国家励志奖学金（5000元/人，约占大二大三在校生5%）、黄炎培奖学金（2000元/人）等。申请一般在每学年秋季学期进行，需通过学工系统提交申请。', t:'奖助学金', time:'2026-05-30 09:12' },
+  ][idx] : null;
+  if (!h) return;
+  document.getElementById('hdQuestion').textContent = h.q;
+  document.getElementById('hdAnswer').textContent = h.a;
+  document.getElementById('hdMeta').textContent = h.time + ' · ' + h.t;
+  document.getElementById('historyDetailModal').style.display = 'flex';
+}
+
+function closeHistoryDetail() {
+  document.getElementById('historyDetailModal').style.display = 'none';
+}
+
+// ── Feedback Modal ──
+function openFeedback() {
+  feedbackType = null;
+  document.getElementById('fbLikeBtn').classList.remove('selected');
+  document.getElementById('fbDislikeBtn').classList.remove('selected');
+  document.getElementById('fbText').style.display = 'none';
+  document.getElementById('fbText').value = '';
+  document.getElementById('feedbackModal').style.display = 'flex';
+}
+
+function closeFeedback() {
+  document.getElementById('feedbackModal').style.display = 'none';
+}
+
+function selectFeedback(type, el) {
+  feedbackType = type;
+  document.getElementById('fbLikeBtn').classList.toggle('selected', type==='like');
+  document.getElementById('fbDislikeBtn').classList.toggle('selected', type==='dislike');
+  document.getElementById('fbText').style.display = type==='dislike'?'block':'none';
+}
+
+function submitFeedback() {
+  if (!feedbackType) return;
+  closeFeedback();
+  const msg = feedbackType === 'like' ? '感谢你的反馈！😊' : '感谢反馈，我们会改进！🙏';
+  showToast(msg);
+}
+
+// ── Share Modal ──
+function openShare() {
+  document.getElementById('shareModal').style.display = 'flex';
+}
+
+function closeShare() {
+  document.getElementById('shareModal').style.display = 'none';
+}
+
+function doShare(channel) {
+  const labels = { wechat:'微信分享', link:'链接已复制', more:'分享成功' };
+  showToast(labels[channel] || '分享成功');
+  closeShare();
+}
+
+// ── Toast ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  t.style.animation = 'none'; t.offsetHeight;
+  t.style.animation = 'toastIn .3s ease-out forwards';
+  setTimeout(() => { t.style.display = 'none'; }, 2000);
+}
+
+// ── Init ──
+document.addEventListener('DOMContentLoaded', () => {
+  newChat();
+  updateHistoryBadge();
+});
+</script>
+
+</body>
+</html>
